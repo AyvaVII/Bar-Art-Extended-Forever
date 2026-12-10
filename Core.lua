@@ -229,7 +229,7 @@ commands.debug = function()
         if not region then return "-" end
         return ("%.2f%s"):format(region:GetAlpha(), region:IsShown() and "" or " hidden")
     end
-    for n = BAE.BT4_SLOTS + 2, BAE.NUM_BARS do
+    for n = BAE.BT4_SLOTS + 2, BAE.BT4_SLOTS + 8 do
         local bar = BAE.GetBar(n)
         local button = BAE.GetButton(n, 12)
         if bar and bar:IsVisible() and button then

@@ -23,31 +23,43 @@ end
 BAE.BT4Installed = installed
 
 -- Slots 1-15 are Bartender4's bars 1-15 (its bars 13-15 are Blizzard's action bars 6-8),
--- slots 16-23 are Blizzard's bars 1-8.
+-- slots 16-23 are Blizzard's bars 1-8, slot 24 is Bartender4's pet bar and slot 25 is
+-- Blizzard's pet bar.
 -- Both kinds are decorated at the same time: a Blizzard bar that Bartender4 has not
 -- taken over stays visible and gets the artwork too.
 BAE.BT4_SLOTS = 15
-BAE.NUM_BARS = BAE.BT4_SLOTS + 8
+BAE.NUM_BARS = BAE.BT4_SLOTS + 10
 
 local function Kind(n)
     if n <= BAE.BT4_SLOTS then return "bt4", n end
-    return "blizzard", n - BAE.BT4_SLOTS
+    if n <= BAE.BT4_SLOTS + 8 then return "blizzard", n - BAE.BT4_SLOTS end
+    if n == BAE.BT4_SLOTS + 9 then return "bt4pet", 1 end
+    return "blizzardpet", 1
 end
 
 function BAE.SlotName(n)
     local kind, id = Kind(n)
+    if kind == "bt4pet" then return "Bartender4 pet bar" end
+    if kind == "blizzardpet" then return "Blizzard pet bar" end
     return (kind == "bt4" and "Bartender4 bar " or "Blizzard bar ") .. id
 end
 
 function BAE.GetButton(n, i)
     local kind, id = Kind(n)
     if kind == "bt4" then return _G["BT4Button" .. ((id - 1) * 12 + i)] end
+    if kind == "bt4pet" then
+        local bar = _G.BT4BarPetBar
+        return (bar and bar.buttons and bar.buttons[i]) or _G["BT4PetButton" .. i]
+    end
+    if kind == "blizzardpet" then return _G["PetActionButton" .. i] end
     return _G[PREFIX[id] .. i]
 end
 
 function BAE.GetBar(n)
     local kind, id = Kind(n)
     if kind == "bt4" then return _G["BT4Bar" .. id] end
+    if kind == "bt4pet" then return _G.BT4BarPetBar end
+    if kind == "blizzardpet" then return _G.PetActionBar end
     local frame = _G[FRAMES[id]]
     if frame and frame.IsVisible then return frame end
     local first = _G[PREFIX[id] .. "1"]
@@ -66,6 +78,8 @@ function BAE.BarActive(n)
         -- Bar 1 keeps Blizzard's own artwork; bars hidden by Bartender4 are skipped.
         return id ~= 1 and bar:IsVisible() and true or false
     end
+    -- Blizzard's pet bar is skipped while Bartender4 hides it.
+    if kind == "blizzardpet" then return bar:IsVisible() and true or false end
     return true
 end
 
@@ -78,7 +92,8 @@ BAE.known = {}
 function BAE.RememberBars()
     local settled = GetTime() - loadTime > 15
     for n = 1, BAE.NUM_BARS do
-        if not BAE.known[n] and (settled or Kind(n) == "bt4") then
+        local kind = Kind(n)
+        if not BAE.known[n] and (settled or kind == "bt4" or kind == "bt4pet") then
             local bar = BAE.GetBar(n)
             if bar and bar:IsVisible() then BAE.known[n] = true end
         end
@@ -105,6 +120,9 @@ function BAE.BarLabel(n)
     -- (Bartender4 hides bars that are empty, so "visible" alone is not enough.)
     local enabled = kind == "bt4" and bar.config ~= nil and bar.config.enabled ~= false
     if not (off or BAE.known[n] or enabled or bar:IsVisible()) then return nil end
+    -- The pet bar only exists for classes with a pet, so it is listed once it has been seen.
+    if kind == "bt4pet" then return "Pet Bar (Bartender4)", 1, 100 end
+    if kind == "blizzardpet" then return "Pet Bar (default UI)", 2, 100 end
     if kind == "bt4" then
         local name = BAE.BT4BarName(bar, id)
         return ("%s (Bartender4)"):format(name), 1, tonumber(name:match("%d+")) or id

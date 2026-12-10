@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2
+
+- The pet bar (default UI and Bartender4) now gets the artwork too: border, dividers and slot backgrounds. It appears on the "Bars" page, where it can be switched on or off like every other bar.
+
 ## 1.1
 
 - Fixed: in the default UI, switching the addon or a bar off left slot backgrounds on empty buttons.

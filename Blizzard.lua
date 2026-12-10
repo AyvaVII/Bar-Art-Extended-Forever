@@ -92,7 +92,7 @@ local function MainBorder()
 end
 
 local function Update()
-    for n = BAE.BT4_SLOTS + 2, BAE.NUM_BARS do          -- Blizzard bars 2-8
+    for n = BAE.BT4_SLOTS + 2, BAE.BT4_SLOTS + 8 do          -- Blizzard bars 2-8
         for i = 1, 12 do
             local button = BAE.GetButton(n, i)
             if button then StyleButton(n, button) end
